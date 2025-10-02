@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Insurance ML App</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Insurance Charges Prediction</h1>
+
+    <!-- Train Section -->
+    <div class="card">
+      <h2>Train Model</h2>
+      <button onclick="trainModel()">Train</button>
+      <p id="trainResult"></p>
+    </div>
+
+    <!-- Test Section -->
+    <div class="card">
+      <h2>Test Model</h2>
+      <button onclick="testModel()">Test</button>
+      <p id="testResult"></p>
+    </div>
+
+    <!-- Predict Section -->
+    <div class="card">
+      <h2>Predict Charges</h2>
+      <form id="predictForm">
+        <input type="number" placeholder="Age" id="age" required>
+        <input type="text" placeholder="Sex (male/female)" id="sex" required>
+        <input type="number" step="0.1" placeholder="BMI" id="bmi" required>
+        <input type="number" placeholder="Children" id="children" required>
+        <input type="text" placeholder="Smoker (yes/no)" id="smoker" required>
+        <input type="text" placeholder="Region" id="region" required>
+        <button type="button" onclick="predict()">Predict</button>
+      </form>
+      <p id="predictResult"></p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+
+    async function trainModel() {
+  let response = await fetch(`${API_BASE}/train`, { method: "POST" });
+  let result = await response.json();
+  document.getElementById("trainResult").innerText = 
+    `${result.message}\nTrain size = ${result.train_size}`;
+}
+
+
+    async function testModel() {
+  let response = await fetch(`${API_BASE}/test`, { method: "POST" });
+  let result = await response.json();
+  document.getElementById("testResult").innerText = 
+    `R² Score = ${result.r2_score.toFixed(3)}\n` +
+    `MAE = ${result.mae.toFixed(2)}\n` +
+    `MSE = ${result.mse.toFixed(2)}\n` +
+    `RMSE = ${result.rmse.toFixed(2)}`;
+}
+
+
+   async function predict() {
+  let data = {
+    age: parseInt(document.getElementById("age").value),
+    sex: document.getElementById("sex").value,
+    bmi: parseFloat(document.getElementById("bmi").value),
+    children: parseInt(document.getElementById("children").value),
+    smoker: document.getElementById("smoker").value,
+    region: document.getElementById("region").value
+  };
+
+  let response = await fetch(`${API_BASE}/predict`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+  let result = await response.json();
+  document.getElementById("predictResult").innerText = 
+    `Predicted Charges = ${result.prediction.toFixed(2)}`;
+}
+ 
+  </script>
+</body>
+</html>
